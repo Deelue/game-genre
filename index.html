@@ -1,733 +1,768 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>像素地牢属于什么游戏？— Roguelike / 肉鸽谱系全解</title>
+<meta name="description" content="从 1980 年终端上的一个 @，到今天的 Shattered Pixel Dungeon：一页看懂 Roguelike /「肉鸽」的类型定位、柏林诠释、发展史、代表作与 140+ 改版谱系。">
+<!-- 主题：paper（暖纸浅色，WCAG 2.2 AA 校准） -->
 <style>
-  :root{
-    --bg:#f6f3ea;
-    --panel:#fffdf8;
-    --ink:#221f1a;
-    --ink-soft:#5d574c;
-    --line:#e2dbcb;
-    --torch:#c2571a;
-    --torch-soft:#fdf0e6;
-    --moss:#3c6e52;
-    --moss-soft:#eaf4ee;
-    --arcane:#5b4b9e;
-    --arcane-soft:#f0edfa;
-    --link:#2b6cb0;
-    --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,"DejaVu Sans Mono",monospace;
-    --sans:"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
-    --radius:14px;
-    --shadow:0 1px 2px rgba(34,31,26,.05),0 8px 24px -12px rgba(34,31,26,.18);
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:var(--sans);font-size:16px;line-height:1.75;
-    -webkit-text-size-adjust:100%;
-  }
-  a{color:var(--link);text-underline-offset:2px}
-  a:hover{color:var(--torch)}
-  code{font-family:var(--mono);font-size:.9em;background:#ece7db;padding:.1em .35em;border-radius:5px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+:root{
+  --bg:#f6f3ea;--bg2:#fbf8f0;--panel:#fffdf8;--panel2:#f1ece0;--line:#e2dbcb;--line2:#c9bfa8;--deep:#f1ece0;
+  --ink:#221f1a;--sub:#5d574c;--dim:#6f6758;
+  --gold:#aa4910;--cyan:#256b85;--rose:#b23a5e;--green:#3c6e52;--violet:#5b4b9e;--orange:#a5521b;
+  --link:#2b6cb0;--win:#fffdf8;--win-ink:#221f1a;
+  --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+  --mono:Consolas,"Courier New","SFMono-Regular",monospace;
+  color-scheme:light;
+}
+/* 主题预设：换皮时整块替换上面的 :root（含 color-scheme），其余样式不动（详见 references/design-system.md）
+   三套配色均已按 WCAG 2.2 AA 校准（正文对比度 ≥ 4.5:1，聚焦环 ≥ 3:1）。
+   paper（暖纸浅色）:
+   --bg:#f6f3ea;--bg2:#fbf8f0;--panel:#fffdf8;--panel2:#f1ece0;--line:#e2dbcb;--line2:#c9bfa8;--deep:#f1ece0;
+   --ink:#221f1a;--sub:#5d574c;--dim:#6f6758;
+   --gold:#aa4910;--cyan:#256b85;--rose:#b23a5e;--green:#3c6e52;--violet:#5b4b9e;--orange:#a5521b;
+   --link:#2b6cb0;--win:#fffdf8;--win-ink:#221f1a;
+   --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+   --mono:Consolas,"Courier New","SFMono-Regular",monospace;
+   color-scheme:light;
+   industrial（工业琥珀）:
+   --bg:#0c1117;--bg2:#111821;--panel:#151d29;--panel2:#1a2432;--line:#273446;--line2:#33445c;--deep:#090e14;
+   --ink:#e9eef6;--sub:#a7b5c8;--dim:#7f90a6;
+   --gold:#f2a03d;--cyan:#54c8e8;--rose:#f472b6;--green:#6fd08c;--violet:#a78bfa;--orange:#ff9d5c;
+   --link:#8fe3ff;--win:#eef2f7;--win-ink:#0c1117;
+   --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+   --mono:Consolas,"Courier New","SFMono-Regular",monospace;
+   color-scheme:dark;
+*/
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 480px at 82% -8%,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 60%),
+  radial-gradient(760px 460px at 8% 12%,color-mix(in srgb,var(--rose) 12%,transparent),transparent 62%),
+  radial-gradient(700px 500px at 50% 106%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 60%),
+  linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg))}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:linear-gradient(color-mix(in srgb,var(--cyan) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--cyan) 5%,transparent) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+code{font-family:var(--mono);font-size:.9em;background:color-mix(in srgb,var(--panel2) 70%,transparent);padding:1px 5px;border-radius:4px}
+::selection{background:var(--gold);color:var(--bg)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:12px;top:-80px;z-index:95;background:var(--panel2);color:var(--ink);border:1px solid var(--cyan);border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
 
-  /* ---------- hero ---------- */
-  .hero{
-    background:
-      radial-gradient(1200px 400px at 15% -10%,rgba(194,87,26,.18),transparent 60%),
-      radial-gradient(900px 380px at 85% 0%,rgba(91,75,158,.16),transparent 60%),
-      #1d1b18;
-    color:#f3eee2;padding:44px 20px 30px;
-    border-bottom:4px solid var(--torch);
-  }
-  .hero-inner{max-width:1080px;margin:0 auto}
-  .kicker{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.22em;
-    text-transform:uppercase;color:#e5a06a;margin:0 0 14px;
-  }
-  .hero h1{font-size:clamp(1.7rem,4.4vw,2.9rem);line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
-  .hero .sub{margin:0;color:#c9c1b2;max-width:60ch;font-size:1.02rem}
-  .hero .sub code{background:rgba(255,255,255,.1);color:#f0d6bb}
-  .ascii{
-    font-family:var(--mono);font-size:clamp(.5rem,1.55vw,.82rem);line-height:1.25;
-    color:#7f8f6a;margin:22px 0 0;padding:0;overflow-x:auto;white-space:pre;
-    letter-spacing:.02em;
-  }
-  .ascii .p{color:#ffd27f;font-weight:700}
-  .ascii .m{color:#e06c6c}
-  .ascii .i{color:#7fc4ff}
-  .ascii .t{color:#c9a0ff}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--rose),var(--cyan));z-index:80}
+.topbar{position:fixed;top:3px;left:0;right:0;height:54px;display:flex;align-items:center;gap:14px;padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:70}
+.brand{font-weight:800;letter-spacing:.05em;font-size:14px;color:var(--gold);white-space:nowrap;font-family:var(--mono)}
+.brand i{font-style:normal;color:var(--ink);font-family:var(--sans);font-weight:600;letter-spacing:0}
+.nav{margin-left:auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--sub);text-decoration:none;font-size:13px;padding:7px 10px;border-radius:6px;white-space:nowrap;transition:background-color .15s,color .15s}
+.nav a:hover{background:var(--panel2);color:var(--ink)}
+@media(max-width:560px){.topbar{padding:0 14px;gap:10px}.brand i{display:none}}
 
-  /* ---------- layout ---------- */
-  main{max-width:1080px;margin:0 auto;padding:8px 20px 90px}
-  section{scroll-margin-top:20px;margin:52px 0 0}
-  h2{
-    font-size:clamp(1.25rem,2.6vw,1.65rem);margin:0 0 6px;
-    display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
-  }
-  h2 .num{
-    font-family:var(--mono);font-size:.8rem;color:var(--torch);
-    border:1px solid currentColor;border-radius:999px;padding:1px 10px;
-    letter-spacing:.08em;
-  }
-  h3{font-size:1.06rem;margin:26px 0 8px}
-  .lead{color:var(--ink-soft);margin:0 0 18px;max-width:74ch}
-  .rule{height:1px;background:var(--line);margin:16px 0 22px}
+.hero{position:relative;padding:120px 22px 40px;max-width:1180px;margin:0 auto}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
+.kicker b{color:var(--gold);font-weight:700}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.16;margin:14px 0 12px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 24px color-mix(in srgb,var(--gold) 35%,transparent)}
+.lede{color:var(--sub);font-size:clamp(15px,1.55vw,18px);max-width:780px;margin:0}
+.lede strong{color:var(--ink)}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center;margin-top:6px}
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:24px}}
 
-  /* ---------- cards ---------- */
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px 22px;box-shadow:var(--shadow);
-  }
-  .answer{
-    border-left:5px solid var(--torch);background:linear-gradient(180deg,#fffaf4,#fffdf8);
-  }
-  .answer p{margin:.5em 0}
-  .answer strong{color:#8f3d10}
-  .grid{display:grid;gap:16px}
-  @media(min-width:720px){.grid.two{grid-template-columns:1fr 1fr}}
-  .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
-  .tile h4{margin:0 0 8px;font-size:1rem;display:flex;align-items:center;gap:8px}
-  .tile p{margin:0;color:var(--ink-soft);font-size:.95rem}
-  .tile ul{margin:8px 0 0;padding-left:1.15em;color:var(--ink-soft);font-size:.95rem}
-  .tag{
-    font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:999px;
-    background:var(--torch-soft);color:#9c4712;border:1px solid #f0d3bd;
-  }
-  .tile.like{border-top:4px solid var(--moss)}
-  .tile.lite{border-top:4px solid var(--arcane)}
-  .tile.like .tag{background:var(--moss-soft);color:#2f5b43;border-color:#cfe5d9}
-  .tile.lite .tag{background:var(--arcane-soft);color:#4a3d85;border-color:#dbd4f2}
+.dq{background:var(--win);color:var(--win-ink);border:4px solid var(--win-ink);border-radius:8px;box-shadow:0 0 0 3px var(--win),0 0 0 6px var(--win-ink),10px 10px 0 rgba(0,0,0,.4);padding:6px;position:relative}
+.dq-inner{border:2px solid var(--win-ink);border-radius:3px;padding:16px 16px 10px}
+.dq-title{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--win-ink);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cmd{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+@media(max-width:560px){.cmd{grid-template-columns:1fr}}
+.cmd a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--win-ink);font-weight:700;font-size:15px;padding:7px 8px;border-radius:4px;transition:background-color .12s,color .12s}
+.cmd a::before{content:"\25B6";font-size:9px;color:color-mix(in srgb,var(--gold) 55%,var(--win-ink));transition:transform .12s,color .12s}
+.cmd a:hover{background:var(--win-ink);color:var(--win)}
+.cmd a:hover::before{color:var(--gold);transform:translateX(2px)}
+.cmd small{font-weight:500;color:color-mix(in srgb,var(--win-ink) 78%,var(--win));margin-left:auto;font-size:11.5px;font-family:var(--mono)}
+.cmd a:hover small{color:var(--win)}
+.cursor{text-align:center;color:var(--win-ink);font-size:11px;margin-top:8px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 
-  /* ---------- tables ---------- */
-  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)}
-  table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem}
-  caption{caption-side:top;text-align:left;padding:14px 16px 0;color:var(--ink-soft);font-size:.88rem}
-  th,td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
-  thead th{background:#f1ece0;font-size:.86rem;letter-spacing:.03em;color:#4b4539;white-space:nowrap;position:sticky;top:0}
-  tbody tr:last-child td{border-bottom:none}
-  tbody tr:hover{background:#fcfaf4}
-  td.yes{color:var(--moss);font-weight:600}
-  td.no{color:#b04a3a;font-weight:600}
-  .cat{font-family:var(--mono);font-size:.74rem;color:#7a7264;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-top:3px solid var(--c,var(--gold));border-radius:10px;padding:14px 14px 12px}
+.stat b{display:block;font-size:clamp(19px,2.4vw,26px);color:var(--ink);font-family:var(--mono);letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--dim);display:block;margin-top:3px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
 
-  /* ---------- filter ---------- */
-  .filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-  .filter button{
-    font:inherit;font-size:.85rem;cursor:pointer;padding:5px 13px;border-radius:999px;
-    border:1px solid var(--line);background:var(--panel);color:var(--ink-soft);transition:.15s;
-  }
-  .filter button:hover{border-color:var(--torch);color:var(--torch)}
-  .filter button[aria-pressed="true"]{background:var(--torch);border-color:var(--torch);color:#fff}
-  tr.hidden{display:none}
+.px{height:12px;margin:34px 0 0;border:0;background:repeating-linear-gradient(90deg,var(--gold) 0 12px,var(--panel2) 12px 24px,var(--rose) 24px 36px,var(--panel2) 36px 48px,var(--cyan) 48px 60px,var(--panel2) 60px 72px);opacity:.85}
 
-  /* ---------- timeline ---------- */
-  .timeline{position:relative;margin:0;padding:0 0 0 26px;list-style:none}
-  .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--torch),#d8cbb4 60%,var(--arcane))}
-  .timeline li{position:relative;margin:0 0 22px}
-  .timeline li::before{
-    content:"";position:absolute;left:-24px;top:9px;width:11px;height:11px;border-radius:50%;
-    background:var(--panel);border:3px solid var(--torch);
-  }
-  .timeline li.era-moss::before{border-color:var(--moss)}
-  .timeline li.era-arcane::before{border-color:var(--arcane)}
-  .timeline .yr{font-family:var(--mono);font-size:.82rem;color:var(--torch);letter-spacing:.06em;display:block}
-  .timeline li.era-moss .yr{color:var(--moss)}
-  .timeline li.era-arcane .yr{color:var(--arcane)}
-  .timeline h4{margin:2px 0 4px;font-size:1rem}
-  .timeline p{margin:0;color:var(--ink-soft);font-size:.94rem}
-  .phase{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
-    color:#8a8272;margin:30px 0 14px;
-  }
-  .phase:first-of-type{margin-top:8px}
+.sec{max-width:1180px;margin:0 auto;padding:60px 22px 8px}
+.sec-head{display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px;flex-wrap:wrap}
+.num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;background:var(--gold);color:var(--bg);padding:4px 9px;border-radius:4px;font-weight:800;white-space:nowrap}
+.sec-head h2{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.25}
+.sec-head .sub{color:var(--dim);font-size:13px;margin-left:auto;font-family:var(--mono)}
+.lead{color:var(--sub);font-size:15.5px;margin:-8px 0 22px;max-width:900px}
+.lead strong{color:var(--ink)}
 
-  /* ---------- lineage ---------- */
-  .lin{display:grid;gap:14px}
-  @media(min-width:860px){.lin{grid-template-columns:1fr 1fr}}
-  .trunk{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--torch);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-  .trunk.alt{border-left-color:var(--moss)}
-  .trunk h4{margin:0 0 4px;font-size:1rem}
-  .trunk .meta{font-family:var(--mono);font-size:.76rem;color:#8a8272;margin:0 0 10px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:.8rem;background:#f3efe4;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:#544e42}
-  .chip.key{background:var(--torch-soft);border-color:#f0d3bd;color:#9c4712;font-weight:600}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin:0 0 8px;font-size:17.5px}
+.card p{margin:0;color:var(--sub);font-size:14.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
 
-  /* ---------- glossary & notes ---------- */
-  dl.gloss{margin:0;display:grid;gap:10px}
-  @media(min-width:720px){dl.gloss{grid-template-columns:190px 1fr}}
-  dl.gloss dt{font-weight:600;font-family:var(--mono);font-size:.88rem;color:#433d33}
-  dl.gloss dd{margin:0;color:var(--ink-soft);font-size:.95rem;padding-bottom:10px;border-bottom:1px dashed var(--line)}
-  .callout{
-    background:#fff8ef;border:1px solid #f0d3bd;border-left:5px solid var(--torch);
-    border-radius:var(--radius);padding:16px 20px;margin:18px 0 0;
-  }
-  .callout.moss{background:var(--moss-soft);border-color:#cfe5d9;border-left-color:var(--moss)}
-  .callout h4{margin:0 0 8px;font-size:.98rem}
-  .callout ul{margin:0;padding-left:1.2em}
-  .callout li{margin:4px 0;color:var(--ink-soft);font-size:.95rem}
-  .callout li b{color:var(--ink)}
-  .myth{display:grid;gap:12px;margin:0}
-  @media(min-width:800px){.myth{grid-template-columns:repeat(3,1fr)}}
-  .myth .m{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
-  .myth .m .bad{color:#b04a3a;font-weight:600;font-size:.92rem;margin:0 0 6px}
-  .myth .m .good{margin:0;font-size:.93rem;color:var(--ink-soft)}
-  .myth .m .good::before{content:"✔ ";color:var(--moss);font-weight:700}
+.callout{border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 10%,var(--panel)),color-mix(in srgb,var(--gold) 4%,var(--bg)));border-left:4px solid var(--gold);border-radius:10px;padding:16px 18px;color:color-mix(in srgb,var(--gold) 22%,var(--ink));font-size:14.5px}
+.callout b{color:var(--gold)}
+.callout.warn{border-color:color-mix(in srgb,var(--rose) 40%,var(--line));border-left-color:var(--rose);background:linear-gradient(180deg,color-mix(in srgb,var(--rose) 11%,var(--panel)),color-mix(in srgb,var(--rose) 4%,var(--bg)));color:color-mix(in srgb,var(--rose) 22%,var(--ink))}
+.callout.warn b{color:var(--rose)}
+.callout.info{border-color:color-mix(in srgb,var(--cyan) 40%,var(--line));border-left-color:var(--cyan);background:linear-gradient(180deg,color-mix(in srgb,var(--cyan) 10%,var(--panel)),color-mix(in srgb,var(--cyan) 4%,var(--bg)));color:color-mix(in srgb,var(--cyan) 22%,var(--ink))}
+.callout.info b{color:var(--cyan)}
+.callout + .callout{margin-top:12px}
 
-  /* ---------- footer ---------- */
-  footer{border-top:1px solid var(--line);background:#1d1b18;color:#a9a294;padding:30px 20px 42px;font-size:.88rem}
-  footer .fin{max-width:1080px;margin:0 auto}
-  footer a{color:#e5a06a}
-  footer ul{margin:10px 0 0;padding-left:1.2em}
-  .totop{
-    position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;
-    border:1px solid var(--line);background:var(--panel);color:var(--torch);cursor:pointer;
-    font-size:1.1rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;
-  }
-  .totop.on{opacity:1;pointer-events:auto}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:900px){.picks{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.picks{grid-template-columns:1fr}}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 15px;position:relative}
+.pick em{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--cyan)}
+.pick b{display:block;color:var(--ink);font-size:15.5px;margin:3px 0 4px}
+.pick span{color:var(--sub);font-size:13.5px;display:block}
+.pick a{color:inherit;text-decoration:none}
+.pick a:hover b{color:var(--gold)}
 
-  @media print{
-    .hero{background:#fff;color:#000;border-color:#000}
-    .hero .sub,.kicker{color:#333}
-    .ascii{display:none}
-    .filter,.totop{display:none}
-    body{background:#fff;font-size:11.5pt}
-    section{page-break-inside:avoid;margin-top:26px}
-    .card,.tile,.tablewrap,.trunk,.myth .m,footer{box-shadow:none}
-    footer{background:#fff;color:#333}
-  }
+.tl{position:relative;margin:0;padding:0 0 0 22px;list-style:none}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:10px;width:2px;background:linear-gradient(var(--gold),var(--rose),var(--cyan),var(--violet))}
+.tl li{position:relative;padding:0 0 20px 16px}
+.tl li::before{content:"";position:absolute;left:-19px;top:10px;width:11px;height:11px;background:var(--bg);border:3px solid var(--gold);transform:rotate(45deg)}
+.tl li:nth-child(3n+2)::before{border-color:var(--rose)}
+.tl li:nth-child(3n)::before{border-color:var(--cyan)}
+.tl li:last-child{padding-bottom:4px}
+.tl-year{font-family:var(--mono);color:var(--gold);font-weight:700;font-size:14px;margin-right:8px;font-variant-numeric:tabular-nums}
+.tl h3{display:inline;font-size:17px;margin:0}
+.tl p{margin:4px 0 0;color:var(--sub);font-size:14.5px}
+.eng{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;background:var(--panel2);border:1px solid var(--line2);color:var(--link);margin-left:6px;vertical-align:2px;white-space:nowrap}
+
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1020px){.phases{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:4px solid var(--c)}
+.phase .era{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--c);font-weight:700}
+.phase h3{margin:6px 0 8px;font-size:16.5px;line-height:1.35}
+.phase ul{margin:0;padding-left:17px;color:var(--sub);font-size:13.5px}
+.phase li{margin-bottom:5px}
+
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.branches{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.branches{grid-template-columns:1fr}}
+.branch{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column}
+.b-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.b-ico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:800;color:var(--bg);background:var(--c);font-size:13px;flex:none}
+.branch h3{margin:0;font-size:17px}
+.branch p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.filter{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{font:inherit;font-size:13px;line-height:1.6;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:6px 13px;border-radius:999px;border:1px solid var(--dim);background:var(--panel);color:var(--sub);cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.fbtn:hover{border-color:var(--gold);color:var(--ink)}
+.fbtn[aria-pressed="true"]{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+.search{margin-left:auto}
+.search input{width:230px;max-width:100%;background:var(--bg2);border:1px solid var(--dim);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:13px}
+.search input::placeholder{color:var(--dim);opacity:1}
+.search input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.count{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.count b{color:var(--gold)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
+table{border-collapse:collapse;width:100%;min-width:960px;font-size:14px}
+thead th{position:sticky;top:0;background:var(--panel2);color:var(--gold);text-align:left;font-size:12px;letter-spacing:.08em;padding:11px 12px;border-bottom:2px solid var(--line2);z-index:2;white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:color-mix(in srgb,var(--ink) 85%,var(--sub))}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--panel2) 60%,var(--bg))}
+tbody tr.hidden{display:none}
+.gname{font-weight:700;color:var(--ink);display:block;line-height:1.4}
+.gname a{color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--cyan)}
+.gname a:hover{color:var(--cyan)}
+.gsub{display:block;color:var(--dim);font-size:12px;font-weight:400;margin-top:2px;font-family:var(--mono)}
+.ymeta{font-family:var(--mono);font-size:12.5px;color:color-mix(in srgb,var(--cyan) 70%,var(--ink));font-weight:700;display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-family:var(--mono);padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--violet) 18%,var(--panel));color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));margin-top:4px;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;margin:0 4px 4px 0;white-space:nowrap;border:1px solid color-mix(in srgb,var(--tc,var(--cyan)) 45%,var(--line));color:color-mix(in srgb,var(--tc,var(--cyan)) 78%,var(--ink));background:color-mix(in srgb,var(--tc,var(--cyan)) 14%,var(--panel))}
+.t-gold{--tc:var(--gold)}
+.t-cyan{--tc:var(--cyan)}
+.t-rose{--tc:var(--rose)}
+.t-green{--tc:var(--green)}
+.t-violet{--tc:var(--violet)}
+.t-orange{--tc:var(--orange)}
+.empty{display:none;padding:28px;text-align:center;color:var(--dim);font-size:14px}
+.empty.show{display:block}
+.tnote{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+
+.awards{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
+.awards .arow{display:grid;grid-template-columns:170px 1fr 1.3fr;gap:0;border-bottom:1px solid var(--line)}
+.awards .arow:last-child{border-bottom:0}
+.awards .arow > div{padding:10px 14px;font-size:14px}
+.awards .ahead{background:var(--panel2);color:var(--gold);font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.awards .arow .aprize{color:var(--gold);font-weight:700}
+.awards .arow .awork{color:var(--ink);font-weight:700}
+@media(max-width:720px){.awards .arow{grid-template-columns:1fr}.awards .arow > div{padding:6px 14px}.awards .ahead{display:none}}
+
+.datagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:860px){.datagrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.datagrid{grid-template-columns:1fr}}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 15px}
+.dcard b{display:block;font-family:var(--mono);font-size:19px;color:var(--c,var(--cyan));line-height:1.3;font-variant-numeric:tabular-nums}
+.dcard span{display:block;color:var(--ink);font-size:13.5px;font-weight:700;margin-top:2px}
+.dcard small{display:block;color:var(--dim);font-size:12px;margin-top:4px;line-height:1.55}
+
+.mis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.mis{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.mis{grid-template-columns:1fr}}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mcard .wrong{font-family:var(--mono);font-size:11.5px;color:var(--rose);font-weight:700;letter-spacing:.04em}
+.mcard .right{font-family:var(--mono);font-size:11.5px;color:var(--green);font-weight:700;letter-spacing:.04em;margin-top:6px}
+.mcard h3{margin:3px 0 8px;font-size:16.5px}
+.mcard p{margin:3px 0 0;color:var(--sub);font-size:13.8px}
+
+.lessons{counter-reset:ls;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.lessons{grid-template-columns:1fr}}
+.lesson{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;position:relative;padding-left:60px}
+.lesson::before{counter-increment:ls;content:counter(ls,decimal-leading-zero);position:absolute;left:16px;top:17px;font-family:var(--mono);font-weight:800;font-size:19px;color:var(--gold)}
+.lesson h3{margin:0 0 6px;font-size:16.5px}
+.lesson p{margin:0;color:var(--sub);font-size:14px}
+.lesson p b{color:var(--ink)}
+
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;background:color-mix(in srgb,var(--panel) 55%,var(--bg));border:1px solid var(--line);border-radius:12px;padding:6px 22px}
+@media(max-width:760px){.gloss{grid-template-columns:1fr}}
+.gloss dt{font-weight:700;color:var(--gold);margin-top:14px;font-size:15px}
+.gloss dd{margin:2px 0 14px;color:var(--sub);font-size:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+
+footer{margin-top:64px;border-top:1px solid var(--line);background:var(--deep)}
+.foot-in{max-width:1180px;margin:0 auto;padding:46px 22px 30px}
+.foot-in h2{font-size:22px;margin:0 0 6px}
+.foot-in .fmeta{color:var(--dim);font-size:13px;margin:0 0 24px}
+.srcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:900px){.srcgrid{grid-template-columns:1fr}}
+.srcgroup h3{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--cyan);margin:0 0 10px;font-weight:700}
+.srcgroup ul{list-style:none;margin:0;padding:0}
+.srcgroup li{margin-bottom:7px;font-size:13px;line-height:1.55}
+.srcgroup a{color:color-mix(in srgb,var(--ink) 60%,var(--sub));text-decoration:none;border-bottom:1px solid var(--line);word-break:break-all}
+.srcgroup a:hover{color:var(--ink);border-color:var(--cyan)}
+.series{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.series{grid-template-columns:1fr}}
+.series a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.series a:hover{border-color:var(--gold);transform:translateY(-1px)}
+.series em{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.series b{display:block;color:var(--ink);font-size:15.5px;margin:2px 0}
+.series span{color:var(--sub);font-size:13px}
+.copy{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 20px}
+
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:10px;background:var(--panel2);border:1px solid var(--dim);color:var(--gold);display:grid;place-items:center;text-decoration:none;font-family:var(--mono);font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s,background-color .2s,color .2s;cursor:pointer;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.totop.show{opacity:1;pointer-events:auto}
+.totop:hover{background:var(--gold);color:var(--bg)}
+@media(pointer:coarse){
+  .fbtn,.nav a,.cmd a,.search input,.totop{min-height:44px}
+  .nav a{display:inline-flex;align-items:center}
+  .totop{min-width:44px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cursor{animation:none}
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+@media print{
+  body{background:#fff;color:#111}
+  body::before,body::after{display:none}
+  .progress,.topbar,.totop,.tools,.px,.cursor,.skip{display:none!important}
+  .hero{padding-top:20px}
+  .card,.phase,.branch,.mcard,.lesson,.dcard,.tablewrap,.gloss,.awards,.pick,.stat{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important}
+  .lead,.card p,.phase ul,.branch p,.tl p,.mcard p,.lesson p,.gloss dd,tbody td,.dcard small,small,.pick span{color:#222!important}
+  .gname,.gname a,.pick b,.dcard span,.mcard h3,.lesson h3,tbody td,.lead strong{color:#000!important}
+  .gsub,.tl-year,.num,.stat b,.dim{color:#333!important}
+  .tag,.badge,.eng,.chip,.callout,.callout b,.mcard .wrong,.mcard .right,.phase .era,.dcard b,.awards .arow .aprize,.lesson::before,.gloss dt,.brand,.kicker,.srcgroup h3{color:#111!important}
+  .tag,.badge,.eng,.chip,.callout{background:#fff!important;border-color:#999!important}
+  thead th{color:#000!important;background:#eee!important}
+  footer{background:#fff;border-color:#bbb}
+  .srcgroup a{color:#06c;border-color:#999}
+  tbody tr.hidden{display:table-row!important}
+  .tablewrap{overflow:visible}
+  table{min-width:0}
+  a{color:#111}
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="progress" id="progress"></div>
+<header class="topbar">
+  <div class="brand">&#9654; ROGUELIKE<wbr><i> · 像素地牢谱系</i></div>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#position">定位</a>
+    <a href="#berlin">柏林诠释</a>
+    <a href="#like-or-lite">分水岭</a>
+    <a href="#history">发展史</a>
+    <a href="#works">代表作</a>
+    <a href="#lineage">谱系</a>
+    <a href="#myth">误解</a>
+    <a href="#glossary">名词</a>
+    <a href="#sources">来源</a>
+  </nav>
+</header>
 
-<header class="hero">
-  <div class="hero-inner">
-    <p class="kicker">类型科普 · 发展史 · 代表作</p>
-    <h1>像素地牢属于什么游戏？</h1>
-    <p class="sub">Roguelike /「肉鸽」谱系全解 —— 从 1980 年终端上的一个 <code>@</code>，到今天的 Shattered Pixel Dungeon。</p>
-
-<pre class="ascii" aria-hidden="true">   ####################      ####################      ####################
+<main id="main" tabindex="-1">
+<section class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <p class="kicker"><b>类型科普</b> · 发展史 · 代表作 · 资料截至 2026-12-27</p>
+      <h1>像素地牢属于<br><em>什么游戏</em>？</h1>
+      <p class="lede">Roguelike /「肉鸽」谱系全解 —— 从 1980 年终端上的一个 <code>@</code>，到今天的 <strong>Shattered Pixel Dungeon</strong>。</p>
+    </div>
+    <nav class="dq" aria-label="快速导航">
+      <div class="dq-inner">
+        <div class="dq-title"><span>CONTENTS</span><span>2026-12</span></div>
+        <ul class="cmd">
+          <li><a href="#position">类型定位<small>一句话</small></a></li>
+          <li><a href="#berlin">柏林诠释<small>14 项</small></a></li>
+          <li><a href="#like-or-lite">肉鸽 / 轻量<small>分水岭</small></a></li>
+          <li><a href="#history">发展史<small>五阶段</small></a></li>
+          <li><a href="#works">代表作<small>9 条</small></a></li>
+          <li><a href="#lineage">像素地牢谱系<small>140+</small></a></li>
+          <li><a href="#myth">常见误解<small>辨析</small></a></li>
+          <li><a href="#glossary">名词对照<small>术语</small></a></li>
+        </ul>
+        <div class="cursor" aria-hidden="true">&#9660;</div>
+      </div>
+    </nav>
+  </div>
+  <div class="tablewrap" aria-hidden="true" style="margin-top:22px"><pre style="margin:0;padding:14px 18px;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--sub)">   ####################      ####################      ####################
    #........#.........#      #..................#      #........#.........#
-   #...<span class="p">@</span>....+....<span class="m">g</span>....#      #...<span class="i">!</span>...<span class="t">?</span>....<span class="m">Z</span>.......#      #...+....<span class="p">@</span>....+....#
-   #........#....<span class="i">!</span>....#      #........+.........#      #........#...<span class="m">k</span>.....#
+   #...@....+....g....#      #...!...?....Z.......#      #...+....@....+....#
+   #........#....!....#      #........+.........#      #........#...k.....#
    #####+####....#....#      ####+#####....#####+###      #####+####........#
        #    #.........#         #     #........#              #    #........#
        ###########+####         ###############              #########+######
               #                     #                              #
-   1980 Rogue · ASCII         1990s NetHack / Angband        2012 Pixel Dungeon
-</pre>
-
-    <nav class="toc" aria-label="目录" style="margin-top:22px">
-      <p style="font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:#8f8877;margin:0 0 8px">CONTENTS</p>
-      <p style="margin:0;font-size:.92rem;color:#c9c1b2;line-height:2">
-        <a href="#position" style="color:#f0d6bb">01 类型定位</a> ·
-        <a href="#berlin" style="color:#f0d6bb">02 柏林诠释</a> ·
-        <a href="#like-or-lite" style="color:#f0d6bb">03 肉鸽 / 肉鸽莱特</a> ·
-        <a href="#history" style="color:#f0d6bb">04 发展史</a> ·
-        <a href="#works" style="color:#f0d6bb">05 代表作</a> ·
-        <a href="#lineage" style="color:#f0d6bb">06 像素地牢谱系</a> ·
-        <a href="#myth" style="color:#f0d6bb">07 常见误解</a> ·
-        <a href="#glossary" style="color:#f0d6bb">08 名词对照</a>
-      </p>
-    </nav>
+   1980 Rogue · ASCII         1990s NetHack / Angband        2012 Pixel Dungeon</pre></div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--gold)"><b>1980</b><span>《Rogue》— 类型与名字的起点</span></div>
+    <div class="stat" style="--c:var(--cyan)"><b>14 项</b><span>《柏林诠释》高 / 低价值要素逐项对照</span></div>
+    <div class="stat" style="--c:var(--rose)"><b>5 阶段</b><span>从 1975 年 PLATO 到 2026 年 Roguelite</span></div>
+    <div class="stat" style="--c:var(--violet)"><b>140+</b><span>Pixel Dungeon 社区衍生改版</span></div>
   </div>
-</header>
+</section>
+<hr class="px">
 
-<main>
+<section class="sec" id="position">
+  <div class="sec-head"><span class="num">01</span><h2>类型定位：一句话说清</h2><span class="sub">POSITION</span></div>
+  <div class="card" style="border-left:4px solid var(--gold)">
+    <p><strong>「像素地牢」属于 Roguelike（类 Rogue，中文俗称「肉鸽」）。</strong></p>
+    <p style="margin-top:10px">更精确地说，它是 Roguelike 中 <strong>「传统地牢爬行派」的移动端简化分支</strong>——社区通常把这一类直接叫 <strong>Pixel Dungeon-like（像素地牢类）</strong>。</p>
+    <p style="margin-top:10px">同时它也常被放进 <strong>Roguelite（轻量肉鸽）</strong> 的讨论范围：因为它把传统 Roguelike 那套硬核规则，压缩进了触屏操作与「单局一小时」的节奏里。</p>
+    <p class="tnote" style="margin-top:12px">注意：<b>「像素地牢」是游戏名，不是品类名。</b>品类应称「类 Rogue / 地牢爬行（dungeon crawler）」。</p>
+  </div>
+</section>
 
-  <!-- ============ 01 ============ -->
-  <section id="position">
-    <h2><span class="num">01</span>类型定位：一句话说清</h2>
-    <div class="card answer">
-      <p><strong>「像素地牢」属于 Roguelike（类 Rogue，中文俗称「肉鸽」）。</strong></p>
-      <p>更精确地说，它是 Roguelike 中 <strong>「传统地牢爬行派」的移动端简化分支</strong>——社区通常把这一类直接叫 <strong>Pixel Dungeon-like（像素地牢类）</strong>。</p>
-      <p>同时它也常被放进 <strong>Roguelite（轻量肉鸽）</strong> 的讨论范围：因为它把传统 Roguelike 那套硬核规则，压缩进了触屏操作与「单局一小时」的节奏里。</p>
-      <p style="color:var(--ink-soft);font-size:.94rem;margin-top:14px">
-        注意：<b>「像素地牢」是游戏名，不是品类名。</b>品类应称「类 Rogue / 地牢爬行（dungeon crawler）」。
-      </p>
-    </div>
-  </section>
+<section class="sec" id="berlin">
+  <div class="sec-head"><span class="num">02</span><h2>用《柏林诠释》量一量它</h2><span class="sub">BERLIN INTERPRETATION</span></div>
+  <p class="lead">2008 年国际 Roguelike 开发者会议（IRDC 2008）产出的 <a href="https://roguebasin.com/index.php/Berlin_Interpretation" target="_blank" rel="noopener">《柏林诠释》</a> 是圈内最常被引用的定义。它列出「高价值要素」与「低价值要素」，并明确说：<b>缺几条不代表不是 Roguelike，有一两条也不代表就是。</b></p>
+  <div class="tablewrap">
+    <table>
+      <caption class="sr-only">像素地牢（以 Shattered Pixel Dungeon 为准）对柏林诠释诸要素的符合情况</caption>
+      <thead>
+        <tr><th scope="col">要素</th><th scope="col">权重</th><th scope="col">是否符合</th><th scope="col">说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>随机环境生成</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>每局 5 区域 26 层，房间 / 物品 / 怪物落点全部程序生成</td></tr>
+        <tr><td>永久死亡</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>死亡即从头开始；存档在读档后即删除</td></tr>
+        <tr><td>回合制</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>你不动，世界不动，可以无限思考</td></tr>
+        <tr><td>网格化</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>瓦片地图，角色与怪物各占一格</td></tr>
+        <tr><td>非模态</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>移动、战斗、用药在同一模式内完成，无需切场景</td></tr>
+        <tr><td>复杂度（多解）</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>物品 × 怪物 × 环境交互（火、水、毒气、陷阱）</td></tr>
+        <tr><td>资源管理</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>食物、药水、卷轴、鉴定机会长期稀缺</td></tr>
+        <tr><td>探索与发现</td><td>高</td><td><span class="tag t-green">✔ 符合</span></td><td>未鉴定物品靠试错与鉴定卷轴，每局重新摸索</td></tr>
+        <tr><td>地牢结构</td><td>低</td><td><span class="tag t-green">✔ 符合</span></td><td>房间 + 走廊 + 特殊房型</td></tr>
+        <tr><td>单主角</td><td>低</td><td><span class="tag t-green">✔ 符合</span></td><td>以一名英雄视角推进，死亡即终局</td></tr>
+        <tr><td>显式数值</td><td>低</td><td><span class="tag t-green">✔ 符合</span></td><td>生命、力量、护甲、伤害全部明示</td></tr>
+        <tr><td>战术挑战</td><td>低</td><td><span class="tag t-green">✔ 符合</span></td><td>早期经验不足以通关后期，需重学</td></tr>
+        <tr><td>怪物与玩家同规则</td><td>低</td><td><span class="tag t-rose">✘ 部分</span></td><td>怪物会使用物品与技能，但无完整背包系统</td></tr>
+        <tr><td>ASCII 显示</td><td>低</td><td><span class="tag t-rose">✘ 不符合</span></td><td>换成像素美术——这恰恰是它流行的关键</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p style="margin:0"><b>柏林诠释把「正统 canon」定为五款</b></p>
+    <p style="margin:6px 0 0"><code>ADOM</code>、<code>Angband</code>、<code>Crawl</code>、<code>NetHack</code>、<code>Rogue</code>。像素地牢属于这条线的「下游简化分支」，而非动作化的旁支。</p>
+  </div>
+</section>
 
-  <!-- ============ 02 ============ -->
-  <section id="berlin">
-    <h2><span class="num">02</span>用《柏林诠释》量一量它</h2>
-    <p class="lead">
-      2008 年国际 Roguelike 开发者会议（IRDC 2008）产出的
-      <a href="https://roguebasin.com/index.php/Berlin_Interpretation" target="_blank" rel="noopener">《柏林诠释》</a>
-      是圈内最常被引用的定义。它列出「高价值要素」与「低价值要素」，并明确说：<b>缺几条不代表不是 Roguelike，有一两条也不代表就是。</b>
-    </p>
-    <div class="tablewrap">
-      <table>
-        <caption>像素地牢（以 Shattered Pixel Dungeon 为准）对柏林诠释诸要素的符合情况</caption>
-        <thead>
-          <tr><th>要素</th><th>权重</th><th>是否符合</th><th>说明</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>随机环境生成</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>每局 5 区域 26 层，房间 / 物品 / 怪物落点全部程序生成</td></tr>
-          <tr><td>永久死亡</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>死亡即从头开始；存档在读档后即删除</td></tr>
-          <tr><td>回合制</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>你不动，世界不动，可以无限思考</td></tr>
-          <tr><td>网格化</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>瓦片地图，角色与怪物各占一格</td></tr>
-          <tr><td>非模态</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>移动、战斗、用药在同一模式内完成，无需切场景</td></tr>
-          <tr><td>复杂度（多解）</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>物品 × 怪物 × 环境交互（火、水、毒气、陷阱）</td></tr>
-          <tr><td>资源管理</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>食物、药水、卷轴、鉴定机会长期稀缺</td></tr>
-          <tr><td>探索与发现</td><td class="cat">高</td><td class="yes">✔ 符合</td><td>未鉴定物品靠试错与鉴定卷轴，每局重新摸索</td></tr>
-          <tr><td>地牢结构</td><td class="cat">低</td><td class="yes">✔ 符合</td><td>房间 + 走廊 + 特殊房型</td></tr>
-          <tr><td>单主角</td><td class="cat">低</td><td class="yes">✔ 符合</td><td>以一名英雄视角推进，死亡即终局</td></tr>
-          <tr><td>显式数值</td><td class="cat">低</td><td class="yes">✔ 符合</td><td>生命、力量、护甲、伤害全部明示</td></tr>
-          <tr><td>战术挑战</td><td class="cat">低</td><td class="yes">✔ 符合</td><td>早期经验不足以通关后期，需重学</td></tr>
-          <tr><td>怪物与玩家同规则</td><td class="cat">低</td><td class="no">✘ 部分</td><td>怪物会使用物品与技能，但无完整背包系统</td></tr>
-          <tr><td>ASCII 显示</td><td class="cat">低</td><td class="no">✘ 不符合</td><td>换成像素美术——这恰恰是它流行的关键</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="callout">
-      <h4>柏林诠释把「正统 canon」定为五款</h4>
-      <p style="margin:0;font-size:.95rem;color:var(--ink-soft)">
-        <code>ADOM</code>、<code>Angband</code>、<code>Crawl</code>、<code>NetHack</code>、<code>Rogue</code>。
-        像素地牢属于这条线的「下游简化分支」，而非动作化的旁支。
-      </p>
-    </div>
-  </section>
-
-  <!-- ============ 03 ============ -->
-  <section id="like-or-lite">
-    <h2><span class="num">03</span>分水岭：Roguelike 还是 Roguelite？</h2>
-    <p class="lead">判断标准不是「有没有随机」，而是<b>局外成长（meta-progression）</b>：死了之后，有没有东西能带回下一局永久变强。</p>
-    <div class="grid two">
-      <div class="tile like">
-        <h4>Roguelike <span class="tag">正统 / 纯血</span></h4>
-        <p>每一局完全归零，只靠玩家本人的技术进步。</p>
-        <ul>
-          <li>代表：Rogue、NetHack、DCSS、ADOM、Brogue、Caves of Qud</li>
-          <li><b>像素地牢属于这一侧</b>：除成就、图鉴、排行榜外，几乎没有永久数值继承</li>
-          <li>强调「知识即进度」——学会怎么用道具就是变强</li>
-        </ul>
-      </div>
-      <div class="tile lite">
-        <h4>Roguelite <span class="tag">轻量 / 混合</span></h4>
-        <p>死亡后可用本局收益永久强化，把「挫败」换成「积累」。</p>
-        <ul>
-          <li>代表：以撒的结合、Rogue Legacy、死亡细胞、哈迪斯、杀戮尖塔</li>
-          <li>动作 / 卡牌 / 射击等非回合制载体上的主流形态</li>
-          <li>争议点：很多人认为它已不属于 Roguelike</li>
-        </ul>
-      </div>
-    </div>
-    <div class="tablewrap" style="margin-top:16px">
-      <table>
-        <caption>两类游戏的关键差异轴</caption>
-        <thead><tr><th>维度</th><th>Roguelike（正统）</th><th>Roguelite（轻量）</th></tr></thead>
-        <tbody>
-          <tr><td>时间模型</td><td>回合制，可无限思考</td><td>多为实时，考验操作</td></tr>
-          <tr><td>局外成长</td><td>无（或仅有解锁）</td><td>核心设计，资源永久累积</td></tr>
-          <tr><td>技能重心</td><td>战术与知识</td><td>操作与 Build 规划</td></tr>
-          <tr><td>单局时长</td><td>数小时至数十小时</td><td>20 分钟至 1 小时</td></tr>
-          <tr><td>失败惩罚</td><td>彻底归零</td><td>部分保留，越玩越强</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ============ 04 ============ -->
-  <section id="history">
-    <h2><span class="num">04</span>发展史：五个阶段</h2>
-
-    <p class="phase">阶段 0 · 史前（1975–1979）</p>
-    <ol class="timeline">
-      <li>
-        <span class="yr">1975</span>
-        <h4>PLATO 大型机上的 <code>pedit5</code> 与 <code>dnd</code></h4>
-        <p>现存最早的图形化地牢探索游戏，比 Rogue 还早五年，运行在伊利诺伊大学的 PLATO 教学系统上。</p>
-      </li>
-      <li>
-        <span class="yr">1978</span>
-        <h4>Beneath Apple Manor（Apple II）</h4>
-        <p>Don Worth 开发，比 Rogue 更早实现「程序生成 + 永久死亡」，但当时几乎无人知晓。</p>
-      </li>
-    </ol>
-
-    <p class="phase">阶段 1 · 开山与定语法（1980–1989）</p>
-    <ol class="timeline">
-      <li>
-        <span class="yr">1980</span>
-        <h4>《Rogue》— 类型的名字来源</h4>
-        <p>Michael Toy、Glenn Wichman（UC Santa Cruz，Ken Arnold 贡献 curses 库）开发，借 BSD Unix 分发传遍各大学机房。
-        它定下了整套视觉语法：<code>@</code> 是玩家、<code>#</code> 是墙、<code>!</code> 是药水、<code>?</code> 是卷轴。「Roguelike」即「Rogue-like」。</p>
-      </li>
-      <li>
-        <span class="yr">1982 → 1987</span>
-        <h4>《Hack》→《NetHack》</h4>
-        <p>Jay Fenlason 的 Hack 由 Mike Stephenson 等人接手演化成 NetHack，把物品交互复杂度推到极致，至今仍在维护更新。</p>
-      </li>
-      <li>
-        <span class="yr">1983 → 1990</span>
-        <h4>《Moria》→《Angband》，开创 *band 家族</h4>
-        <p>Robert Alan Koeneke 的 Moria（VMS 平台）演化为 Angband：百层地牢、唯一 BOSS、装备驱动的刷子结构，衍生出 ZAngband、ToME 2.x 等庞大支系。</p>
-      </li>
-      <li>
-        <span class="yr">1986 · 1987</span>
-        <h4>同期支流《Larn》与《Omega》</h4>
-        <p>Larn 引入商店与固定城镇；Omega 加入公会与复杂世界结构，都是当时的重要实验。</p>
-      </li>
-    </ol>
-
-    <p class="phase">阶段 2 · 黄金年代与正统 canon（1990–2007）</p>
-    <ol class="timeline">
-      <li>
-        <span class="yr">1992</span>
-        <h4>《UnReal World》</h4>
-        <p>芬兰的生存类 Roguelike 异类，把地牢换成铁器时代的荒野，至今仍在更新。</p>
-      </li>
-      <li>
-        <span class="yr">1994</span>
-        <h4>《ADOM》</h4>
-        <p>Thomas Biskup 几乎一人完成：有剧情、大地图、多结局与腐蚀/疾病等长期压力系统，是「剧情派 Roguelike」的标杆。</p>
-      </li>
-      <li>
-        <span class="yr">1997 → 2006</span>
-        <h4>Linley's Dungeon Crawl →《Dungeon Crawl Stone Soup》</h4>
-        <p>社区协作开发的典范，以设计克制、平衡精妙、剔除冗余著称，是正统派至今的活跃代表。</p>
-      </li>
-      <li>
-        <span class="yr">2005 · 2008</span>
-        <h4>社区基础设施成型</h4>
-        <p>2005 年起的 <b>7DRL（七天做一款 Roguelike）挑战赛</b>、RogueBasin wiki、Usenet 的 <code>rec.games.roguelike.*</code>，
-        以及 2008 年的《柏林诠释》——类型第一次有了成文定义。</p>
-      </li>
-    </ol>
-
-    <p class="phase">阶段 3 · 独立游戏复兴（2008–2015）</p>
-    <ol class="timeline">
-      <li class="era-moss">
-        <span class="yr">2006</span>
-        <h4>《Dwarf Fortress》</h4>
-        <p>把 Roguelike 的生成算法推到「模拟一整个世界」；其冒险模式才是严格意义上的 Roguelike。</p>
-      </li>
-      <li class="era-moss">
-        <span class="yr">2009</span>
-        <h4>《Brogue》</h4>
-        <p>Brian Walker 之作，极简规则 + 华丽光照与自动探索，被视为「传统 Roguelike 的现代美学答案」。</p>
-      </li>
-      <li class="era-moss">
-        <span class="yr">2011</span>
-        <h4>《Dungeons of Dredmor》</h4>
-        <p>复兴期第一款商业成功的 Roguelike，证明这套规则在商店里卖得动。</p>
-      </li>
-      <li class="era-arcane">
-        <span class="yr">2011 · 2012 · 2013</span>
-        <h4>《以撒的结合》《FTL》《洞穴探险》《Rogue Legacy》</h4>
-        <p>把「随机 + 永久死亡」嫁接到动作、射击、平台跳跃上，并发明了<b>局外成长</b>。从此 Roguelite 成为主流话语，
-        「roguelike renaissance（肉鸽复兴）」成为媒体热词。</p>
-      </li>
-      <li class="era-arcane">
-        <span class="yr">2012</span>
-        <h4>《Pixel Dungeon》— 本主题的起点</h4>
-        <p>俄罗斯开发者 Watabou（Oleg Dolya）发布，把柏林诠释那一整套规则塞进手机竖屏。</p>
-      </li>
-    </ol>
-
-    <p class="phase">阶段 4 · 移动端与像素地牢分支（2012–至今）</p>
-    <ol class="timeline">
-      <li class="era-arcane">
-        <span class="yr">2014</span>
-        <h4>Pixel Dungeon 开源，Shattered Pixel Dungeon 诞生</h4>
-        <p>00-Evan（Evan Debenham）在开源代码上重做平衡与内容，逐步成为「事实标准版」：6 名英雄与分支天赋、炼金系统、图鉴、可叠加挑战、多平台发布。</p>
-      </li>
-      <li class="era-arcane">
-        <span class="yr">2014 → 今</span>
-        <h4>140+ 个改版形成的罕见 mod 生态</h4>
-        <p>超长刷子流（Sprouted 系）、硬核向（Darkest、Too Cruel）、系统扩张向（Remixed、Summoning）、中文剧情向（魔绫、萝卜）……
-        完整索引见同目录附件 <a href="像素地牢改版清单.md">像素地牢改版清单.md</a>。</p>
-      </li>
-      <li class="era-arcane">
-        <span class="yr">2013</span>
-        <h4>同期移动端同类</h4>
-        <p>《Hoplite》以极简战术设计成为手机上的经典；《Pathos: Nethack Codex》则把 NetHack 直接搬到触屏。</p>
-      </li>
-    </ol>
-
-    <p class="phase">阶段 5 · Roguelite 大爆发（2016–至今）</p>
-    <ol class="timeline">
-      <li>
-        <span class="yr">2016 · 2018 · 2020</span>
-        <h4>动作向三部曲：《挺进地牢》《死亡细胞》《哈迪斯》</h4>
-        <p>《哈迪斯》把肉鸽与叙事、全程配音、角色关系养成结合，拿下雨果奖与 BAFTA，是类型破圈的里程碑。</p>
-      </li>
-      <li>
-        <span class="yr">2019</span>
-        <h4>《杀戮尖塔》开创卡牌构筑肉鸽</h4>
-        <p>衍生出《怪物火车》《月圆之夜》等一整个子类型，也让「肉鸽」彻底脱离回合制与地牢的原始语境。</p>
-      </li>
-      <li>
-        <span class="yr">2022 · 2023</span>
-        <h4>《吸血鬼幸存者》→《土豆兄弟》</h4>
-        <p>把肉鸽简化到「移动 + 自动开火」，成为最容易上手的形态，也引发新一轮「什么才算肉鸽」的争论。</p>
-      </li>
-      <li class="era-moss">
-        <span class="yr">2012 · 2017 · 2021 · 2024</span>
-        <h4>正统派并未消亡</h4>
-        <p>《Tales of Maj'Eyal》《Cogmind》《Jupiter Hell》《Caves of Qud 1.0》，加上持续维护的 DCSS 与 NetHack——
-        这些才是「正统 Roguelike」的现役代表。</p>
-      </li>
-    </ol>
-  </section>
-
-  <!-- ============ 05 ============ -->
-  <section id="works">
-    <h2><span class="num">05</span>代表作速查表</h2>
-    <p class="lead">点击下方标签可按分支筛选。</p>
-    <div class="filter" id="filter" role="group" aria-label="按分支筛选">
-      <button type="button" data-cat="all" aria-pressed="true">全部</button>
-      <button type="button" data-cat="canon" aria-pressed="false">正统 canon</button>
-      <button type="button" data-cat="modern" aria-pressed="false">现代传统</button>
-      <button type="button" data-cat="action" aria-pressed="false">动作 / 射击</button>
-      <button type="button" data-cat="card" aria-pressed="false">卡牌 / 自动</button>
-      <button type="button" data-cat="mobile" aria-pressed="false">移动端 / 像素地牢</button>
-      <button type="button" data-cat="cn" aria-pressed="false">国产相关</button>
-    </div>
-    <div class="tablewrap">
-      <table id="worksTable">
-        <caption>按分支分类的代表作（年份为首次发布年份）</caption>
-        <thead><tr><th>分支</th><th>代表作品</th></tr></thead>
-        <tbody>
-          <tr data-cat="canon">
-            <td class="cat">正统 canon</td>
-            <td>Rogue (1980)、Hack (1982)、Moria (1983)、Larn (1986)、NetHack (1987)、Angband (1990)、ADOM (1994)、Linley's Dungeon Crawl (1997)、Dungeon Crawl Stone Soup (2006)</td>
-          </tr>
-          <tr data-cat="modern">
-            <td class="cat">现代传统</td>
-            <td>Brogue (2009)、Tales of Maj'Eyal (2012)、Sil (2012)、Cogmind (2017)、Jupiter Hell (2021)、Caves of Qud (2024)</td>
-          </tr>
-          <tr data-cat="modern">
-            <td class="cat">模拟 / 建设支流</td>
-            <td>UnReal World (1992)、Dwarf Fortress (2006)（其冒险模式为正统 Roguelike）</td>
-          </tr>
-          <tr data-cat="action">
-            <td class="cat">动作 Roguelite</td>
-            <td>以撒的结合 (2011)、洞穴探险 Spelunky (2012)、Rogue Legacy (2013)、挺进地牢 (2016)、死亡细胞 (2018)、哈迪斯 (2020)</td>
-          </tr>
-          <tr data-cat="action">
-            <td class="cat">射击 / 太空</td>
-            <td>FTL: Faster Than Light (2012)、Risk of Rain (2013)、Neon Abyss (2020)、Gunfire Reborn (2020)</td>
-          </tr>
-          <tr data-cat="card">
-            <td class="cat">卡牌构筑肉鸽</td>
-            <td>月圆之夜 (2017)、杀戮尖塔 (2019)、怪物火车 (2020)</td>
-          </tr>
-          <tr data-cat="card">
-            <td class="cat">自动战斗肉鸽</td>
-            <td>吸血鬼幸存者 (2022)、土豆兄弟 (2023)</td>
-          </tr>
-          <tr data-cat="mobile">
-            <td class="cat">移动端 / 像素地牢类</td>
-            <td><b>Pixel Dungeon (2012)</b>、<b>Shattered Pixel Dungeon (2014)</b>、Hoplite (2013)、Pathos: Nethack Codex、Remixed Dungeon</td>
-          </tr>
-          <tr data-cat="cn mobile">
-            <td class="cat">国产相关</td>
-            <td>贪婪洞窟 (2016)、不思议迷宫 (2016)、失落城堡 (2016)、元气骑士 (2017)、枪火重生 (2020)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ============ 06 ============ -->
-  <section id="lineage">
-    <h2><span class="num">06</span>像素地牢这一支的谱系</h2>
-    <p class="lead">
-      原版 Pixel Dungeon 由 Watabou 于 2012 年发布、2014 年开源，此后社区衍生出 <b>140+ 个改版</b>。
-      按「底本（fork 自哪个版本）」可分为几条主干。以下依据同目录附件
-      <a href="像素地牢改版清单.md">像素地牢改版清单.md</a> 整理。
-    </p>
-    <div class="lin">
-      <div class="trunk">
-        <h4>Shattered Pixel Dungeon</h4>
-        <p class="meta">底本：原版 1.9.1 · 2014 年起 · 00-Evan</p>
-        <p style="margin:0 0 10px;font-size:.93rem;color:var(--ink-soft)">事实上的「现代标准版」，目前绝大多数活跃改版都基于它。</p>
-        <div class="chips">
-          <span class="chip key">Shattered PD</span>
-          <span class="chip">Darkest PD</span>
-          <span class="chip">Experienced PD</span>
-          <span class="chip">Summoning PD</span>
-          <span class="chip">Too Cruel PD</span>
-          <span class="chip">Rat King PD 2</span>
-          <span class="chip">魔绫像素地牢</span>
-          <span class="chip">萝卜像素地牢</span>
-          <span class="chip">东方 PD: Reloaded</span>
-          <span class="chip">SPDNet（联机）</span>
-        </div>
-      </div>
-      <div class="trunk alt">
-        <h4>Remixed Dungeon（NYRDS）</h4>
-        <p class="meta">底本：Pixel Dungeon ML 1.7.2 · 主打内置 mod 系统</p>
-        <p style="margin:0 0 10px;font-size:.93rem;color:var(--ink-soft)">从「城镇」开局，新增职业与分支区域，内置 JSON + Lua + Tiled 地图的 mod 体系。</p>
-        <div class="chips">
-          <span class="chip key">Remixed Dungeon</span>
-          <span class="chip">Re-Remixed Dungeon</span>
-          <span class="chip">Remake PD</span>
-          <span class="chip">Pixel Ponies</span>
-        </div>
-      </div>
-      <div class="trunk alt">
-        <h4>Sprouted Pixel Dungeon（发芽）</h4>
-        <p class="meta">底本：Shattered 0.2.4 · 2015–2017 · Dachhack</p>
-        <p style="margin:0 0 10px;font-size:.93rem;color:var(--ink-soft)">「超长流程 + 刷子成长」路线，超大地牢、天堂区域、宠物与神器祭坛；2017 年停更。</p>
-        <div class="chips">
-          <span class="chip key">Sprouted PD</span>
-          <span class="chip">Regrown PD</span>
-          <span class="chip">Easier / Harder Sprouted</span>
-          <span class="chip">Deistic PD</span>
-          <span class="chip">Palantir PD</span>
-        </div>
-      </div>
-      <div class="trunk">
-        <h4>Yet Another Pixel Dungeon</h4>
-        <p class="meta">底本：原版 1.7.5 · 重做战斗与潜行</p>
-        <p style="margin:0 0 10px;font-size:.93rem;color:var(--ink-soft)">双持、盾牌、护甲分类、光照影响潜行与闪避，31 层地牢；现已停更/低速。</p>
-        <div class="chips">
-          <span class="chip key">Yet Another PD</span>
-          <span class="chip">No Name Yet PD</span>
-          <span class="chip">Even More PD</span>
-        </div>
-      </div>
-      <div class="trunk">
-        <h4>原版 Pixel Dungeon 1.7.x / 1.9.x</h4>
-        <p class="meta">底本：Watabou 原作 · 所有改版的根</p>
-        <p style="margin:0 0 10px;font-size:.93rem;color:var(--ink-soft)">开源后成为谱系起点，直接衍生出技能系、简单/困难向等分支。</p>
-        <div class="chips">
-          <span class="chip key">Pixel Dungeon</span>
-          <span class="chip">Skillful PD</span>
-          <span class="chip">Pixel Dungeon Echo</span>
-        </div>
-      </div>
-    </div>
-
-    <h3>为什么这一支值得单独说</h3>
-    <div class="grid two">
-      <div class="tile">
-        <h4>① 规则纯度极高</h4>
-        <p>几乎不打折地保留了柏林诠释的回合制、网格、未鉴定物品与饥饿压力——它是传统 Roguelike 的触屏直系后代，而不是把肉鸽当调味料的动作游戏。</p>
-      </div>
-      <div class="tile">
-        <h4>② 把复杂度做成可读的</h4>
-        <p>背包、鉴物、附魔、炼金、天赋树全部做进竖屏 UI，新玩家第一局就能上手。这正是它区别于 DCSS / NetHack 的核心竞争力。</p>
-      </div>
-      <div class="tile">
-        <h4>③ 开源 + mod 生态</h4>
-        <p>2014 年开源后，「改底本」成为社区惯例，形成从 Sprouted、Yet Another PD 到中文团队的完整谱系，也让 Shattered 反过来吸收社区反馈。</p>
-      </div>
-      <div class="tile">
-        <h4>④ 本页附带的资料</h4>
-        <p>本页附带 <a href="Shattered%20Pixel%20Dungeon%20数值表.xlsx">Shattered Pixel Dungeon 数值表.xlsx</a>；本地源码版本为 shattered-pixel-dungeon-4.0.1（190 MB，未随网页发布）。改版清单记载 Shattered 4.0.0 于 2026-09-09 更新，随后 4.0.1 / 4.0.2 为修复更新。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 07 ============ -->
-  <section id="myth">
-    <h2><span class="num">07</span>三个常见误解</h2>
-    <div class="myth">
-      <div class="m">
-        <p class="bad">✘「像素地牢是一个游戏品类」</p>
-        <p class="good">它是 2012 年一款具体的游戏名。品类名是「类 Rogue / 地牢爬行」；同类作品应叫 Pixel Dungeon-like。</p>
-      </div>
-      <div class="m">
-        <p class="bad">✘「随机 + 永久死亡就是肉鸽」</p>
-        <p class="good">这只是最低门槛。柏林诠释的回合制、网格、资源管理、物品交互与探索发现，才构成 Roguelike 的骨架。</p>
-      </div>
-      <div class="m">
-        <p class="bad">✘「肉鸽 = Roguelite，正统派已经过时」</p>
-        <p class="good">两者是不同设计取向。DCSS、NetHack、Caves of Qud 仍在活跃更新，传统派从未退场，只是不再占据媒体版面。</p>
-      </div>
-    </div>
-    <div class="callout moss">
-      <h4>一句话总结</h4>
-      <p style="margin:0;font-size:.96rem;color:var(--ink-soft)">
-        像素地牢是 <b>Roguelike 的正统后裔、Roguelite 的近亲</b>——它守住了「回合制 + 程序生成 + 永久死亡 + 每局归零」的祖训，
-        只是换上了像素皮肤和手机屏幕。而大众口中的「肉鸽」，绝大多数其实已经是 Roguelite，甚至只是「带随机元素」的游戏。
-      </p>
-    </div>
-  </section>
-
-  <!-- ============ 08 ============ -->
-  <section id="glossary">
-    <h2><span class="num">08</span>名词对照表</h2>
+<section class="sec" id="like-or-lite">
+  <div class="sec-head"><span class="num">03</span><h2>分水岭：Roguelike 还是 Roguelite？</h2><span class="sub">LIKE OR LITE</span></div>
+  <p class="lead">判断标准不是「有没有随机」，而是<b>局外成长（meta-progression）</b>：死了之后，有没有东西能带回下一局永久变强。</p>
+  <div class="grid2">
     <div class="card">
-      <dl class="gloss">
-        <dt>Roguelike</dt>
-        <dd>类 Rogue。指以《Rogue》(1980) 为源头的游戏类型，核心为程序生成、永久死亡、回合制、网格化与高复杂度物品交互。</dd>
-        <dt>肉鸽</dt>
-        <dd>Roguelike / Rogue 的音译，中文玩家社区的俗称，语义已被泛化为「随机生成 + 永久死亡」，范围比原义宽得多。</dd>
-        <dt>Roguelite</dt>
-        <dd>轻量肉鸽。保留随机关卡与死亡重开，但加入局外成长（meta-progression），使玩家越玩越强。</dd>
-        <dt>地牢爬行</dt>
-        <dd>Dungeon crawler。以探索地牢、战斗、搜刮、逐层推进为核心循环的游戏，是 Roguelike 的主要形态来源。</dd>
-        <dt>柏林诠释</dt>
-        <dd>Berlin Interpretation。2008 年 IRDC 会议产出的 Roguelike 定义，分高/低价值要素，是圈内最常引用的判据。</dd>
-        <dt>meta-progression</dt>
-        <dd>局外成长。死亡后仍保留的永久强化，是区分 Roguelike 与 Roguelite 的关键设计。</dd>
-        <dt>7DRL</dt>
-        <dd>Seven Day Roguelike。2005 年起的挑战赛：七天之内做出一款可玩的 Roguelike，催生了大量实验性作品。</dd>
-        <dt>permadeath</dt>
-        <dd>永久死亡。角色死亡即游戏结束，需从第一层重新开始。</dd>
-        <dt>Pixel Dungeon-like</dt>
-        <dd>像素地牢类。指以 Pixel Dungeon 及其开源分支为底本、采用触屏回合制地牢玩法的游戏群，含 140+ 改版。</dd>
-      </dl>
+      <h3>Roguelike <span class="tag t-cyan">正统 / 纯血</span></h3>
+      <p>每一局完全归零，只靠玩家本人的技术进步。</p>
+      <ul style="margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:14px">
+        <li>代表：Rogue、NetHack、DCSS、ADOM、Brogue、Caves of Qud</li>
+        <li><b>像素地牢属于这一侧</b>：除成就、图鉴、排行榜外，几乎没有永久数值继承</li>
+        <li>强调「知识即进度」——学会怎么用道具就是变强</li>
+      </ul>
     </div>
-  </section>
+    <div class="card">
+      <h3>Roguelite <span class="tag t-gold">轻量 / 混合</span></h3>
+      <p>死亡后可用本局收益永久强化，把「挫败」换成「积累」。</p>
+      <ul style="margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:14px">
+        <li>代表：以撒的结合、Rogue Legacy、死亡细胞、哈迪斯、杀戮尖塔</li>
+        <li>动作 / 卡牌 / 射击等非回合制载体上的主流形态</li>
+        <li>争议点：很多人认为它已不属于 Roguelike</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tablewrap" style="margin-top:16px">
+    <table>
+      <caption class="sr-only">两类游戏的关键差异轴</caption>
+      <thead><tr><th scope="col">维度</th><th scope="col">Roguelike（正统）</th><th scope="col">Roguelite（轻量）</th></tr></thead>
+      <tbody>
+        <tr><td>时间模型</td><td>回合制，可无限思考</td><td>多为实时，考验操作</td></tr>
+        <tr><td>局外成长</td><td>无（或仅有解锁）</td><td>核心设计，资源永久累积</td></tr>
+        <tr><td>技能重心</td><td>战术与知识</td><td>操作与 Build 规划</td></tr>
+        <tr><td>单局时长</td><td>数小时至数十小时</td><td>20 分钟至 1 小时</td></tr>
+        <tr><td>失败惩罚</td><td>彻底归零</td><td>部分保留，越玩越强</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
+<section class="sec" id="history">
+  <div class="sec-head"><span class="num">04</span><h2>发展史：五个阶段</h2><span class="sub">1975 → 2026</span></div>
+  <h3 style="margin:0 0 10px;font-size:18px">阶段 0 · 史前（1975–1979）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">1975</span><h3>PLATO 大型机上的 <code>pedit5</code> 与 <code>dnd</code></h3><p>现存最早的图形化地牢探索游戏，比 Rogue 还早五年，运行在伊利诺伊大学的 PLATO 教学系统上。</p></li>
+    <li><span class="tl-year">1978</span><h3>Beneath Apple Manor（Apple II）</h3><p>Don Worth 开发，比 Rogue 更早实现「程序生成 + 永久死亡」，但当时几乎无人知晓。</p></li>
+  </ol>
+  <h3 style="margin:28px 0 10px;font-size:18px">阶段 1 · 开山与定语法（1980–1989）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">1980</span><h3>《Rogue》— 类型的名字来源</h3><p>Michael Toy、Glenn Wichman（UC Santa Cruz，Ken Arnold 贡献 curses 库）开发，借 BSD Unix 分发传遍各大学机房。它定下了整套视觉语法：<code>@</code> 是玩家、<code>#</code> 是墙、<code>!</code> 是药水、<code>?</code> 是卷轴。「Roguelike」即「Rogue-like」。</p></li>
+    <li><span class="tl-year">1982 → 1987</span><h3>《Hack》→《NetHack》</h3><p>Jay Fenlason 的 Hack 由 Mike Stephenson 等人接手演化成 NetHack，把物品交互复杂度推到极致，至今仍在维护更新。</p></li>
+    <li><span class="tl-year">1983 → 1990</span><h3>《Moria》→《Angband》，开创 *band 家族</h3><p>Robert Alan Koeneke 的 Moria（VMS 平台）演化为 Angband：百层地牢、唯一 BOSS、装备驱动的刷子结构，衍生出 ZAngband、ToME 2.x 等庞大支系。</p></li>
+    <li><span class="tl-year">1986 · 1987</span><h3>同期支流《Larn》与《Omega》</h3><p>Larn 引入商店与固定城镇；Omega 加入公会与复杂世界结构，都是当时的重要实验。</p></li>
+  </ol>
+  <h3 style="margin:28px 0 10px;font-size:18px">阶段 2 · 黄金年代与正统 canon（1990–2007）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">1992</span><h3>《UnReal World》</h3><p>芬兰的生存类 Roguelike 异类，把地牢换成铁器时代的荒野，至今仍在更新。</p></li>
+    <li><span class="tl-year">1994</span><h3>《ADOM》</h3><p>Thomas Biskup 几乎一人完成：有剧情、大地图、多结局与腐蚀/疾病等长期压力系统，是「剧情派 Roguelike」的标杆。</p></li>
+    <li><span class="tl-year">1997 → 2006</span><h3>Linley's Dungeon Crawl →《Dungeon Crawl Stone Soup》</h3><p>社区协作开发的典范，以设计克制、平衡精妙、剔除冗余著称，是正统派至今的活跃代表。</p></li>
+    <li><span class="tl-year">2005 · 2008</span><h3>社区基础设施成型</h3><p>2005 年起的 <b>7DRL（七天做一款 Roguelike）挑战赛</b>、RogueBasin wiki、Usenet 的 <code>rec.games.roguelike.*</code>，以及 2008 年的《柏林诠释》——类型第一次有了成文定义。</p></li>
+  </ol>
+  <h3 style="margin:28px 0 10px;font-size:18px">阶段 3 · 独立游戏复兴（2008–2015）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">2006</span><h3>《Dwarf Fortress》</h3><p>把 Roguelike 的生成算法推到「模拟一整个世界」；其冒险模式才是严格意义上的 Roguelike。</p></li>
+    <li><span class="tl-year">2009</span><h3>《Brogue》</h3><p>Brian Walker 之作，极简规则 + 华丽光照与自动探索，被视为「传统 Roguelike 的现代美学答案」。</p></li>
+    <li><span class="tl-year">2011</span><h3>《Dungeons of Dredmor》</h3><p>复兴期第一款商业成功的 Roguelike，证明这套规则在商店里卖得动。</p></li>
+    <li><span class="tl-year">2011 · 2012 · 2013</span><h3>《以撒的结合》《FTL》《洞穴探险》《Rogue Legacy》</h3><p>把「随机 + 永久死亡」嫁接到动作、射击、平台跳跃上，并发明了<b>局外成长</b>。从此 Roguelite 成为主流话语，「roguelike renaissance（肉鸽复兴）」成为媒体热词。</p></li>
+    <li><span class="tl-year">2012</span><h3>《Pixel Dungeon》— 本主题的起点</h3><p>俄罗斯开发者 Watabou（Oleg Dolya）发布，把柏林诠释那一整套规则塞进手机竖屏。</p></li>
+  </ol>
+  <h3 style="margin:28px 0 10px;font-size:18px">阶段 4 · 移动端与像素地牢分支（2012–至今）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">2014</span><h3>Pixel Dungeon 开源，Shattered Pixel Dungeon 诞生</h3><p>00-Evan（Evan Debenham）在开源代码上重做平衡与内容，逐步成为「事实标准版」：6 名英雄与分支天赋、炼金系统、图鉴、可叠加挑战、多平台发布。</p></li>
+    <li><span class="tl-year">2014 → 今</span><h3>140+ 个改版形成的罕见 mod 生态</h3><p>超长刷子流（Sprouted 系）、硬核向（Darkest、Too Cruel）、系统扩张向（Remixed、Summoning）、中文剧情向（魔绫、萝卜）……完整索引见同目录附件 <a href="像素地牢改版清单.md">像素地牢改版清单.md</a>。</p></li>
+    <li><span class="tl-year">2013</span><h3>同期移动端同类</h3><p>《Hoplite》以极简战术设计成为手机上的经典；《Pathos: Nethack Codex》则把 NetHack 直接搬到触屏。</p></li>
+  </ol>
+  <h3 style="margin:28px 0 10px;font-size:18px">阶段 5 · Roguelite 大爆发（2016–至今）</h3>
+  <ol class="tl">
+    <li><span class="tl-year">2016 · 2018 · 2020</span><h3>动作向三部曲：《挺进地牢》《死亡细胞》《哈迪斯》</h3><p>《哈迪斯》把肉鸽与叙事、全程配音、角色关系养成结合，拿下雨果奖与 BAFTA，是类型破圈的里程碑。</p></li>
+    <li><span class="tl-year">2019</span><h3>《杀戮尖塔》开创卡牌构筑肉鸽</h3><p>衍生出《怪物火车》《月圆之夜》等一整个子类型，也让「肉鸽」彻底脱离回合制与地牢的原始语境。</p></li>
+    <li><span class="tl-year">2022 · 2023</span><h3>《吸血鬼幸存者》→《土豆兄弟》</h3><p>把肉鸽简化到「移动 + 自动开火」，成为最容易上手的形态，也引发新一轮「什么才算肉鸽」的争论。</p></li>
+    <li><span class="tl-year">2012 · 2017 · 2021 · 2024</span><h3>正统派并未消亡</h3><p>《Tales of Maj'Eyal》《Cogmind》《Jupiter Hell》《Caves of Qud 1.0》，加上持续维护的 DCSS 与 NetHack——这些才是「正统 Roguelike」的现役代表。</p></li>
+  </ol>
+</section>
+
+<section class="sec" id="works">
+  <div class="sec-head"><span class="num">05</span><h2>代表作速查表</h2><span class="sub">WORKS TABLE</span></div>
+  <p class="lead">点击下方标签可按分支筛选。</p>
+  <div class="tools">
+    <div class="filter" role="group" aria-label="按分支筛选">
+      <button type="button" class="fbtn" data-filter="all" aria-pressed="true" aria-controls="worksTable">全部</button>
+      <button type="button" class="fbtn" data-filter="canon" aria-pressed="false" aria-controls="worksTable">正统 canon</button>
+      <button type="button" class="fbtn" data-filter="modern" aria-pressed="false" aria-controls="worksTable">现代传统</button>
+      <button type="button" class="fbtn" data-filter="action" aria-pressed="false" aria-controls="worksTable">动作 / 射击</button>
+      <button type="button" class="fbtn" data-filter="card" aria-pressed="false" aria-controls="worksTable">卡牌 / 自动</button>
+      <button type="button" class="fbtn" data-filter="mobile" aria-pressed="false" aria-controls="worksTable">移动端 / 像素地牢</button>
+      <button type="button" class="fbtn" data-filter="cn" aria-pressed="false" aria-controls="worksTable">国产相关</button>
+    </div>
+    <div class="search"><input id="searchInput" type="search" placeholder="搜索：作品 / 年份 / 分支…" aria-label="搜索代表作"></div>
+  </div>
+  <p class="count" role="status" aria-live="polite">当前显示 <b id="count">9</b> / 9 条</p>
+  <div class="tablewrap">
+    <table id="worksTable" style="min-width:0">
+      <caption class="sr-only">按分支分类的代表作（年份为首次发布年份）</caption>
+      <thead><tr><th scope="col">分支</th><th scope="col">代表作品</th></tr></thead>
+      <tbody>
+        <tr data-cat="canon">
+          <td><span class="gname">正统 canon</span></td>
+          <td>Rogue (1980)、Hack (1982)、Moria (1983)、Larn (1986)、NetHack (1987)、Angband (1990)、ADOM (1994)、Linley's Dungeon Crawl (1997)、Dungeon Crawl Stone Soup (2006)</td>
+        </tr>
+        <tr data-cat="modern">
+          <td><span class="gname">现代传统</span></td>
+          <td>Brogue (2009)、Tales of Maj'Eyal (2012)、Sil (2012)、Cogmind (2017)、Jupiter Hell (2021)、Caves of Qud (2024)</td>
+        </tr>
+        <tr data-cat="modern">
+          <td><span class="gname">模拟 / 建设支流</span></td>
+          <td>UnReal World (1992)、Dwarf Fortress (2006)（其冒险模式为正统 Roguelike）</td>
+        </tr>
+        <tr data-cat="action">
+          <td><span class="gname">动作 Roguelite</span></td>
+          <td>以撒的结合 (2011)、洞穴探险 Spelunky (2012)、Rogue Legacy (2013)、挺进地牢 (2016)、死亡细胞 (2018)、哈迪斯 (2020)</td>
+        </tr>
+        <tr data-cat="action">
+          <td><span class="gname">射击 / 太空</span></td>
+          <td>FTL: Faster Than Light (2012)、Risk of Rain (2013)、Neon Abyss (2020)、Gunfire Reborn (2020)</td>
+        </tr>
+        <tr data-cat="card">
+          <td><span class="gname">卡牌构筑肉鸽</span></td>
+          <td>月圆之夜 (2017)、杀戮尖塔 (2019)、怪物火车 (2020)</td>
+        </tr>
+        <tr data-cat="card">
+          <td><span class="gname">自动战斗肉鸽</span></td>
+          <td>吸血鬼幸存者 (2022)、土豆兄弟 (2023)</td>
+        </tr>
+        <tr data-cat="mobile">
+          <td><span class="gname">移动端 / 像素地牢类</span></td>
+          <td><b>Pixel Dungeon (2012)</b>、<b>Shattered Pixel Dungeon (2014)</b>、Hoplite (2013)、Pathos: Nethack Codex、Remixed Dungeon</td>
+        </tr>
+        <tr data-cat="cn mobile">
+          <td><span class="gname">国产相关</span></td>
+          <td>贪婪洞窟 (2016)、不思议迷宫 (2016)、失落城堡 (2016)、元气骑士 (2017)、枪火重生 (2020)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" id="emptyHint">没有符合条件的分支，换个关键词或切回「全部」试试。</p>
+</section>
+
+<section class="sec" id="lineage">
+  <div class="sec-head"><span class="num">06</span><h2>像素地牢这一支的谱系</h2><span class="sub">LINEAGE</span></div>
+  <p class="lead">原版 Pixel Dungeon 由 Watabou 于 2012 年发布、2014 年开源，此后社区衍生出 <b>140+ 个改版</b>。按「底本（fork 自哪个版本）」可分为几条主干。以下依据同目录附件 <a href="像素地牢改版清单.md">像素地牢改版清单.md</a> 整理。</p>
+  <div class="branches">
+    <div class="branch" style="--c:var(--gold)">
+      <div class="b-top"><span class="b-ico">SPD</span><h3>Shattered Pixel Dungeon</h3></div>
+      <p><span class="tnote">底本：原版 1.9.1 · 2014 年起 · 00-Evan</span></p>
+      <p>事实上的「现代标准版」，目前绝大多数活跃改版都基于它。</p>
+      <div class="chips">
+        <span class="chip">Shattered PD</span>
+        <span class="chip">Darkest PD</span>
+        <span class="chip">Experienced PD</span>
+        <span class="chip">Summoning PD</span>
+        <span class="chip">Too Cruel PD</span>
+        <span class="chip">Rat King PD 2</span>
+        <span class="chip">魔绫像素地牢</span>
+        <span class="chip">萝卜像素地牢</span>
+        <span class="chip">东方 PD: Reloaded</span>
+        <span class="chip">SPDNet（联机）</span>
+      </div>
+    </div>
+    <div class="branch" style="--c:var(--cyan)">
+      <div class="b-top"><span class="b-ico">RMX</span><h3>Remixed Dungeon（NYRDS）</h3></div>
+      <p><span class="tnote">底本：Pixel Dungeon ML 1.7.2 · 主打内置 mod 系统</span></p>
+      <p>从「城镇」开局，新增职业与分支区域，内置 JSON + Lua + Tiled 地图的 mod 体系。</p>
+      <div class="chips">
+        <span class="chip">Remixed Dungeon</span>
+        <span class="chip">Re-Remixed Dungeon</span>
+        <span class="chip">Remake PD</span>
+        <span class="chip">Pixel Ponies</span>
+      </div>
+    </div>
+    <div class="branch" style="--c:var(--rose)">
+      <div class="b-top"><span class="b-ico">SPR</span><h3>Sprouted Pixel Dungeon（发芽）</h3></div>
+      <p><span class="tnote">底本：Shattered 0.2.4 · 2015–2017 · Dachhack</span></p>
+      <p>「超长流程 + 刷子成长」路线，超大地牢、天堂区域、宠物与神器祭坛；2017 年停更。</p>
+      <div class="chips">
+        <span class="chip">Sprouted PD</span>
+        <span class="chip">Regrown PD</span>
+        <span class="chip">Easier / Harder Sprouted</span>
+        <span class="chip">Deistic PD</span>
+        <span class="chip">Palantir PD</span>
+      </div>
+    </div>
+    <div class="branch" style="--c:var(--violet)">
+      <div class="b-top"><span class="b-ico">YAPD</span><h3>Yet Another Pixel Dungeon</h3></div>
+      <p><span class="tnote">底本：原版 1.7.5 · 重做战斗与潜行</span></p>
+      <p>双持、盾牌、护甲分类、光照影响潜行与闪避，31 层地牢；现已停更/低速。</p>
+      <div class="chips">
+        <span class="chip">Yet Another PD</span>
+        <span class="chip">No Name Yet PD</span>
+        <span class="chip">Even More PD</span>
+      </div>
+    </div>
+    <div class="branch" style="--c:var(--green)">
+      <div class="b-top"><span class="b-ico">PD</span><h3>原版 Pixel Dungeon 1.7.x / 1.9.x</h3></div>
+      <p><span class="tnote">底本：Watabou 原作 · 所有改版的根</span></p>
+      <p>开源后成为谱系起点，直接衍生出技能系、简单/困难向等分支。</p>
+      <div class="chips">
+        <span class="chip">Pixel Dungeon</span>
+        <span class="chip">Skillful PD</span>
+        <span class="chip">Pixel Dungeon Echo</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin:30px 0 12px;font-size:18px">为什么这一支值得单独说</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3>① 规则纯度极高</h3>
+      <p>几乎不打折地保留了柏林诠释的回合制、网格、未鉴定物品与饥饿压力——它是传统 Roguelike 的触屏直系后代，而不是把肉鸽当调味料的动作游戏。</p>
+    </div>
+    <div class="card">
+      <h3>② 把复杂度做成可读的</h3>
+      <p>背包、鉴物、附魔、炼金、天赋树全部做进竖屏 UI，新玩家第一局就能上手。这正是它区别于 DCSS / NetHack 的核心竞争力。</p>
+    </div>
+    <div class="card">
+      <h3>③ 开源 + mod 生态</h3>
+      <p>2014 年开源后，「改底本」成为社区惯例，形成从 Sprouted、Yet Another PD 到中文团队的完整谱系，也让 Shattered 反过来吸收社区反馈。</p>
+    </div>
+    <div class="card">
+      <h3>④ 本页附带的资料</h3>
+      <p>本页附带 <a href="Shattered%20Pixel%20Dungeon%20数值表.xlsx">Shattered Pixel Dungeon 数值表.xlsx</a>；本地源码版本为 shattered-pixel-dungeon-4.0.1（190 MB，未随网页发布）。改版清单记载 Shattered 4.0.0 于 2026-09-09 更新，随后 4.0.1 / 4.0.2 为修复更新。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="myth">
+  <div class="sec-head"><span class="num">07</span><h2>三个常见误解</h2><span class="sub">MYTH BUSTING</span></div>
+  <div class="mis">
+    <div class="mcard">
+      <div class="wrong">✘「像素地牢是一个游戏品类」</div>
+      <h3>它是 2012 年一款具体的游戏名</h3>
+      <p>品类名是「类 Rogue / 地牢爬行」；同类作品应叫 Pixel Dungeon-like。</p>
+    </div>
+    <div class="mcard">
+      <div class="wrong">✘「随机 + 永久死亡就是肉鸽」</div>
+      <h3>这只是最低门槛</h3>
+      <p>柏林诠释的回合制、网格、资源管理、物品交互与探索发现，才构成 Roguelike 的骨架。</p>
+    </div>
+    <div class="mcard">
+      <div class="wrong">✘「肉鸽 = Roguelite，正统派已经过时」</div>
+      <h3>两者是不同设计取向</h3>
+      <p>DCSS、NetHack、Caves of Qud 仍在活跃更新，传统派从未退场，只是不再占据媒体版面。</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <p style="margin:0"><b>一句话总结</b></p>
+    <p style="margin:6px 0 0">像素地牢是 <b>Roguelike 的正统后裔、Roguelite 的近亲</b>——它守住了「回合制 + 程序生成 + 永久死亡 + 每局归零」的祖训，只是换上了像素皮肤和手机屏幕。而大众口中的「肉鸽」，绝大多数其实已经是 Roguelite，甚至只是「带随机元素」的游戏。</p>
+  </div>
+</section>
+
+<section class="sec" id="glossary">
+  <div class="sec-head"><span class="num">08</span><h2>名词对照表</h2><span class="sub">GLOSSARY</span></div>
+  <dl class="gloss">
+    <dt>Roguelike</dt>
+    <dd>类 Rogue。指以《Rogue》(1980) 为源头的游戏类型，核心为程序生成、永久死亡、回合制、网格化与高复杂度物品交互。</dd>
+    <dt>肉鸽</dt>
+    <dd>Roguelike / Rogue 的音译，中文玩家社区的俗称，语义已被泛化为「随机生成 + 永久死亡」，范围比原义宽得多。</dd>
+    <dt>Roguelite</dt>
+    <dd>轻量肉鸽。保留随机关卡与死亡重开，但加入局外成长（meta-progression），使玩家越玩越强。</dd>
+    <dt>地牢爬行</dt>
+    <dd>Dungeon crawler。以探索地牢、战斗、搜刮、逐层推进为核心循环的游戏，是 Roguelike 的主要形态来源。</dd>
+    <dt>柏林诠释</dt>
+    <dd>Berlin Interpretation。2008 年 IRDC 会议产出的 Roguelike 定义，分高/低价值要素，是圈内最常引用的判据。</dd>
+    <dt>meta-progression</dt>
+    <dd>局外成长。死亡后仍保留的永久强化，是区分 Roguelike 与 Roguelite 的关键设计。</dd>
+    <dt>7DRL</dt>
+    <dd>Seven Day Roguelike。2005 年起的挑战赛：七天之内做出一款可玩的 Roguelike，催生了大量实验性作品。</dd>
+    <dt>permadeath</dt>
+    <dd>永久死亡。角色死亡即游戏结束，需从第一层重新开始。</dd>
+    <dt>Pixel Dungeon-like</dt>
+    <dd>像素地牢类。指以 Pixel Dungeon 及其开源分支为底本、采用触屏回合制地牢玩法的游戏群，含 140+ 改版。</dd>
+  </dl>
+</section>
 </main>
 
-<footer>
-  <div class="fin">
-    <p style="margin:0 0 6px;color:#e5a06a;font-family:var(--mono);font-size:.8rem;letter-spacing:.14em">SOURCES</p>
-    <ul>
-      <li><a href="https://roguebasin.com/index.php/Berlin_Interpretation" target="_blank" rel="noopener">RogueBasin · Berlin Interpretation</a>（柏林诠释原文，2008 年 IRDC）</li>
-      <li><a href="https://baike.baidu.com/item/%E8%82%89%E9%B8%BD%E6%B8%B8%E6%88%8F/63157663" target="_blank" rel="noopener">百度百科 · 肉鸽游戏</a>（中文语境下的类型概述）</li>
-      <li><a href="像素地牢改版清单.md">像素地牢改版清单.md</a>（附件：改版谱系与活跃度）</li>
-      <li><a href="Shattered%20Pixel%20Dungeon%20数值表.xlsx">Shattered Pixel Dungeon 数值表.xlsx</a>（附件：具体数值）</li>
-    </ul>
-    <p style="margin:16px 0 0;color:#7d7669;font-size:.82rem">
-      整理日期以工作区当前版本为准 · 单文件离线页面，可打印为 PDF（浏览器「打印 → 另存为 PDF」，打印样式已优化）
-    </p>
+<footer id="sources">
+  <div class="foot-in">
+    <h2>Sources / 参考来源</h2>
+    <p class="fmeta">资料截至 2026-12-27 · 整理日期以工作区当前版本为准 · 单文件离线页面，可打印为 PDF（浏览器「打印 → 另存为 PDF」，打印样式已优化）。</p>
+    <div class="srcgrid">
+      <div class="srcgroup">
+        <h3>定义与判据</h3>
+        <ul>
+          <li><a href="https://roguebasin.com/index.php/Berlin_Interpretation" target="_blank" rel="noopener">RogueBasin · Berlin Interpretation</a>（柏林诠释原文，2008 年 IRDC）</li>
+        </ul>
+      </div>
+      <div class="srcgroup">
+        <h3>中文语境</h3>
+        <ul>
+          <li><a href="https://baike.baidu.com/item/%E8%82%89%E9%B8%BD%E6%B8%B8%E6%88%8F/63157663" target="_blank" rel="noopener">百度百科 · 肉鸽游戏</a>（中文语境下的类型概述）</li>
+        </ul>
+      </div>
+      <div class="srcgroup">
+        <h3>随页附件</h3>
+        <ul>
+          <li><a href="像素地牢改版清单.md">像素地牢改版清单.md</a>（附件：改版谱系与活跃度）</li>
+          <li><a href="Shattered%20Pixel%20Dungeon%20数值表.xlsx">Shattered Pixel Dungeon 数值表.xlsx</a>（附件：具体数值）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="series">
+      <a href="https://deelue.github.io/automation-games/" target="_blank" rel="noopener"><em>RELATED / 同系列</em><b>自动化游戏：从一条传送带，到一整颗星球</b><span>工厂自动化 / 流水线建造谱系全解 · 36 部代表作、六条分支</span></a>
+      <a href="https://deelue.github.io/rpg-maker-jrpgs/" target="_blank" rel="noopener"><em>RELATED / 同系列</em><b>RPG MAKER 优秀 JRPG 全景 · 1990—2026</b><span>引擎编年、五个时代、七条分支与 26 部代表作</span></a>
+    </div>
+    <div class="copy">
+      <span>© 2026 · 资料截至 2026-12-27</span>
+      <span>单文件静态页面 · 无外部依赖 · 可离线打开</span>
+      <span>仓库：<a href="https://github.com/Deelue/game-genre" target="_blank" rel="noopener">Deelue/game-genre</a></span>
+    </div>
   </div>
 </footer>
-
-<button class="totop" id="totop" type="button" aria-label="回到顶部">▲</button>
-
+<button class="totop" id="totop" type="button" aria-label="回到顶部">&#9650;</button>
 <script>
 (function(){
-  // 代表作表按分支筛选
-  var filter = document.getElementById('filter');
-  var table  = document.getElementById('worksTable');
-  if (filter && table) {
-    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
-    filter.addEventListener('click', function(e){
-      var btn = e.target.closest('button[data-cat]');
-      if (!btn) return;
-      var cat = btn.getAttribute('data-cat');
-      Array.prototype.forEach.call(filter.querySelectorAll('button'), function(b){
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
+  var doc=document.documentElement;
+  var bar=document.getElementById('progress');
+  var top=document.getElementById('totop');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function onScroll(){
+    var max=doc.scrollHeight-doc.clientHeight;
+    var y=window.scrollY||window.pageYOffset||doc.scrollTop||0;
+    if(bar)bar.style.width=(max>0?Math.min(100,y/max*100):0)+'%';
+    if(top)top.classList.toggle('show',y>560);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+  if(top)top.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+
+  var table=document.getElementById('worksTable');
+  if(table){
+    var rows=Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+    var btns=Array.prototype.slice.call(document.querySelectorAll('.fbtn'));
+    var input=document.getElementById('searchInput');
+    var count=document.getElementById('count');
+    var empty=document.getElementById('emptyHint');
+    var cat='all';
+    var apply=function(){
+      var q=(input&&input.value?input.value:'').trim().toLowerCase();
+      var shown=0;
       rows.forEach(function(tr){
-        var cats = (tr.getAttribute('data-cat') || '').split(/\s+/);
-        tr.classList.toggle('hidden', cat !== 'all' && cats.indexOf(cat) === -1);
+        var cats=(tr.getAttribute('data-cat')||'').split(/\s+/);
+        var okCat=(cat==='all'||cats.indexOf(cat)!==-1);
+        var okQ=(!q||(tr.textContent||'').toLowerCase().indexOf(q)!==-1);
+        var ok=okCat&&okQ;
+        tr.classList.toggle('hidden',!ok);
+        if(ok)shown++;
+      });
+      if(count)count.textContent=String(shown);
+      if(empty)empty.classList.toggle('show',shown===0);
+    };
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        cat=b.getAttribute('data-filter')||b.getAttribute('data-cat')||'all';
+        btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+        apply();
       });
     });
-  }
-
-  // 回到顶部
-  var top = document.getElementById('totop');
-  if (top) {
-    var onScroll = function(){
-      top.classList.toggle('on', window.scrollY > 600);
-    };
-    window.addEventListener('scroll', onScroll, {passive:true});
-    onScroll();
-    top.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+    if(input){
+      input.addEventListener('input',apply);
+      input.addEventListener('search',apply);
+    }
+    apply();
   }
 })();
 </script>
